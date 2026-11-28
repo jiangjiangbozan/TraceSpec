@@ -4,7 +4,8 @@
  * 需求：Renderer 无 Node 能力；启动复核项目路径；不在此写业务逻辑。
  */
 
-import { app, BrowserWindow, session } from 'electron';
+import { app, BrowserWindow, dialog, session } from 'electron';
+import fs from 'node:fs';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 import { createCore, resolveDataLocation } from '@tracespec/adapters-node';
@@ -66,10 +67,18 @@ async function startApplication(): Promise<void> {
   createWindow();
 }
 
+/** 启动失败时展示错误框并退出，避免无窗口无提示。 */
+function reportStartupFailure(error: unknown): void {
+  const detail = error instanceof Error ? error.stack ?? error.message : String(error);
+  const logPath = path.join(app.getPath('userData'), 'startup-error.log');
+  fs.mkdirSync(path.dirname(logPath), { recursive: true });
+  fs.writeFileSync(logPath, `${new Date().toISOString()}\n${detail}\n`, 'utf8');
+  dialog.showErrorBox('TraceSpec 启动失败', detail);
+  app.quit();
+}
+
 app.whenReady().then(() => {
-  startApplication().catch((error: unknown) => {
-    throw error;
-  });
+  startApplication().catch(reportStartupFailure);
 });
 
 app.on('window-all-closed', () => {

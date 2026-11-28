@@ -54,7 +54,7 @@ const MIGRATIONS: readonly (readonly string[])[] = [
       size_bytes INTEGER,
       level TEXT,
       scope_root TEXT,
-      exists INTEGER DEFAULT 1,
+      "exists" INTEGER DEFAULT 1,
       excluded INTEGER DEFAULT 0,
       last_scan_at TEXT,
       created_at TEXT NOT NULL,

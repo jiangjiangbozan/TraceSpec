@@ -77,7 +77,7 @@ export class SqliteAgentRepository implements AgentRepositoryPort {
       .prepare(
         `INSERT INTO agent_files
           (id, project_id, path, rel_path, file_name, raw_sha256, normalized_sha256, encoding, bom, newline_style,
-           size_bytes, level, scope_root, exists, excluded, last_scan_at, created_at, updated_at)
+           size_bytes, level, scope_root, "exists", excluded, last_scan_at, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
@@ -182,7 +182,7 @@ export class SqliteAgentRepository implements AgentRepositoryPort {
   async updateFile(record: AgentFileRecord): Promise<void> {
     this.db
       .prepare(
-        `UPDATE agent_files SET exists = ?, last_scan_at = ?, raw_sha256 = ?, normalized_sha256 = ?,
+        `UPDATE agent_files SET "exists" = ?, last_scan_at = ?, raw_sha256 = ?, normalized_sha256 = ?,
          size_bytes = ?, updated_at = ? WHERE id = ?`,
       )
       .run(record.exists ? 1 : 0, record.lastScanAt, record.rawSha256, record.normalizedSha256, record.sizeBytes, record.updatedAt, record.id);

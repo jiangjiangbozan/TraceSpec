@@ -9,11 +9,22 @@ import { FuseV1Options, FuseVersion } from '@electron/fuses';
 
 const config: ForgeConfig = {
   packagerConfig: {
-    asar: true,
+    asar: {
+      unpack: '**/node_modules/better-sqlite3/prebuilds/**',
+    },
+    // pnpm 的 symlink 依赖需保留，由 packager 解引用复制
+    prune: false,
     electronZipDir: process.env.ELECTRON_ZIP_DIR,
     extraResource: ['../renderer/dist/renderer/browser'],
+    // Vite 插件默认只保留 .vite，需显式放行运行时原生依赖。
+    ignore: (file: string | undefined): boolean => {
+      if (!file) return false;
+      return !file.startsWith('/.vite') && !file.startsWith('/node_modules');
+    },
   },
-  rebuildConfig: {},
+  // better-sqlite3 提供 N-API 预编译（prebuilds/win32-x64.node），
+  // 跨 Node/Electron ABI 可用；本机无 VS 工具链，禁用 node-gyp 重建。
+  rebuildConfig: { types: [] },
   makers: [
     new MakerSquirrel({}),
     new MakerZIP({}, ['darwin']),
