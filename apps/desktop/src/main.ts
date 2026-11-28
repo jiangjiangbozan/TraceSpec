@@ -35,7 +35,7 @@ async function applyContentSecurityPolicy(): Promise<void> {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
-        'Content-Security-Policy': ["default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"],
+        'Content-Security-Policy': ["default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"],
       },
     });
   });
@@ -53,7 +53,28 @@ function createWindow(): void {
       sandbox: true,
     },
   });
+  window.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {
+    writeDiagnostic(`RENDERER_LOAD_FAILED ${errorCode} ${errorDescription}`);
+  });
+  window.webContents.on('console-message', (_event, level, message) => {
+    if (level >= 2) {
+      writeDiagnostic(`RENDERER_CONSOLE[${level}] ${message}`);
+    }
+  });
+  window.webContents.on('did-finish-load', () => {
+    void window.webContents
+      .executeJavaScript('document.querySelector("app-root")?.innerHTML.length ?? -1')
+      .then((length: unknown) => writeDiagnostic(`APP_ROOT_LENGTH ${String(length)}`))
+      .catch((error: unknown) => writeDiagnostic(`DOM_CHECK_FAILED ${String(error)}`));
+  });
   window.loadFile(resolveRendererPath());
+}
+
+/** 追加渲染进程诊断日志。 */
+function writeDiagnostic(message: string): void {
+  const logPath = path.join(app.getPath('userData'), 'renderer.log');
+  fs.mkdirSync(path.dirname(logPath), { recursive: true });
+  fs.appendFileSync(logPath, `${new Date().toISOString()} ${message}\n`, 'utf8');
 }
 
 /** 应用启动：装配 Core、复核路径、注册 IPC。 */
