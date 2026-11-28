@@ -1,0 +1,48 @@
+/** 全局主题变量：颜色只通过语义变量引用，同时支持浅色与深色。 */
+
+:root {
+  color-scheme: light dark;
+  --ts-bg: #ffffff;
+  --ts-fg: #1f2328;
+  --ts-border: #d0d7de;
+  --ts-added: #dafbe1;
+  --ts-removed: #ffebe9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ts-bg: #0d1117;
+    --ts-fg: #e6edf3;
+    --ts-border: #30363d;
+    --ts-added: #1a7f37;
+    --ts-removed: #8b1c1c;
+  }
+}
+
+body {
+  background: var(--ts-bg);
+  color: var(--ts-fg);
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 1rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  border: 1px solid var(--ts-border);
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+
+tr.added {
+  background: var(--ts-added);
+}
+
+tr.removed {
+  background: var(--ts-removed);
+}

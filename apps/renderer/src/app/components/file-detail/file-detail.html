@@ -1,0 +1,22 @@
+<section>
+  @if (error() !== null) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  @if (content(); as content) {
+    <h3>{{ text.labels.contentType }}</h3>
+    <pre>{{ content.content }}</pre>
+
+    <h3>{{ text.labels.history }}</h3>
+    <p>{{ content.versions.length }}</p>
+
+    <h3>{{ text.labels.parentScope }}</h3>
+    <ul>
+      @for (scope of parentScopes(); track scope) {
+        <li><code>{{ scope }}</code></li>
+      } @empty {
+        <li>{{ text.states.emptyFiles }}</li>
+      }
+    </ul>
+  }
+</section>

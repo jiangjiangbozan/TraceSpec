@@ -1,0 +1,44 @@
+<section>
+  <header>
+    <h1>{{ text.title }}</h1>
+    <button type="button" (click)="adding.set(!adding())">{{ text.actions.addProject }}</button>
+    <button type="button" (click)="openGit()">{{ text.labels.gitAnalysis }}</button>
+    <button type="button" (click)="openReports()">{{ text.labels.reportCenter }}</button>
+  </header>
+
+  @if (adding()) {
+    <form (submit)="$event.preventDefault(); add()">
+      <label>
+        {{ text.labels.projectName }}
+        <input type="text" [value]="newName()" (input)="onNameInput($event)" />
+      </label>
+      <label>
+        {{ text.labels.rootPath }}
+        <input type="text" [value]="newPath()" (input)="onPathInput($event)" />
+        <button type="button" (click)="chooseDirectory()">{{ text.actions.selectDirectory }}</button>
+      </label>
+      <button type="submit">{{ text.actions.addProject }}</button>
+    </form>
+  }
+
+  @if (error() !== null) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  <ul>
+    @for (project of projects(); track project.id) {
+      <li>
+        <strong>{{ project.name }}</strong>
+        <span>{{ statusText(project) }}</span>
+        <code>{{ project.rootPath }}</code>
+        <button type="button" (click)="openFiles(project)">{{ text.labels.files }}</button>
+        @if (project.status === 'path_missing') {
+          <button type="button" (click)="relocate(project)">{{ text.actions.locate }}</button>
+        }
+        <button type="button" (click)="remove(project)">{{ text.actions.removeProject }}</button>
+      </li>
+    } @empty {
+      <li>{{ text.states.emptyProjects }}</li>
+    }
+  </ul>
+</section>

@@ -1,0 +1,90 @@
+<section>
+  <h2>{{ text.title }}</h2>
+
+  @if (error() !== null) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  @if (environment(); as env) {
+    <p>{{ text.environment }}: {{ env.executablePath }} {{ env.version }}</p>
+  }
+
+  <form (submit)="$event.preventDefault(); analyze()">
+    <label>
+      {{ labels.repositoryPath }}
+      <input type="text" [value]="form().repositoryPath" (input)="onPathInput($event)" />
+      <button type="button" (click)="detect()">{{ actions.detect }}</button>
+    </label>
+
+    @if (detection(); as detected) {
+      <p>{{ labels.detectedRepoType }}: {{ detected.repoType }}</p>
+    }
+
+    <label>
+      {{ labels.contributor }}
+      <select [value]="form().contributorProfileId" (change)="onContributorChange($event)">
+        <option value="">—</option>
+        @for (profile of contributors(); track profile.id) {
+          <option [value]="profile.id">{{ profile.displayName }}</option>
+        }
+      </select>
+      <input type="text" [value]="newContributor()" (input)="onContributorInput($event)" />
+      <button type="button" (click)="addContributor()">{{ actions.addContributor }}</button>
+    </label>
+
+    <label>
+      {{ labels.dateMode }}
+      <select [value]="form().dateMode" (change)="onDateModeChange($event)">
+        <option value="author">author</option>
+        <option value="committer">committer</option>
+      </select>
+    </label>
+
+    <label>
+      {{ labels.dateRange }}
+      <input type="text" [value]="form().dateStart" (input)="onStartInput($event)" />
+      <input type="text" [value]="form().dateEndExclusive" (input)="onEndInput($event)" />
+    </label>
+
+    <label>
+      {{ labels.targetRefs }}
+      <input type="text" [value]="form().targetRefs" (input)="onRefsInput($event)" />
+    </label>
+
+    <label>
+      {{ labels.includeLocalBranches }}
+      <input type="checkbox" [checked]="form().includeLocalBranches" (change)="update({ includeLocalBranches: !form().includeLocalBranches })" />
+    </label>
+    <label>
+      {{ labels.includeRemoteTracking }}
+      <input type="checkbox" [checked]="form().includeRemoteTracking" (change)="update({ includeRemoteTracking: !form().includeRemoteTracking })" />
+    </label>
+    <label>
+      {{ labels.includeTags }}
+      <input type="checkbox" [checked]="form().includeTags" (change)="update({ includeTags: !form().includeTags })" />
+    </label>
+
+    <button type="submit">{{ actions.analyze }}</button>
+  </form>
+
+  @if (result(); as output) {
+    <h3>{{ labels.result }}</h3>
+    <ul>
+      <li>{{ labels.originalCommits }}: {{ output.stats.originalCommits }}</li>
+      <li>{{ labels.mergeCommits }}: {{ output.stats.mergeCommits }}</li>
+      <li>{{ labels.addedLines }}: {{ output.stats.addedLines }}</li>
+      <li>{{ labels.changedFiles }}: {{ output.stats.changedFiles }}</li>
+      <li>{{ labels.patchEquivalentGroups }}: {{ output.stats.patchEquivalentGroups }}</li>
+      <li>{{ labels.suspectedDuplicates }}: {{ output.stats.suspectedDuplicates }}</li>
+    </ul>
+    <ul>
+      @for (item of output.commits; track item.commitHash) {
+        <li>
+          <code>{{ item.commitHash }}</code>
+          <span>{{ item.matchRule }}</span>
+          <span>{{ item.message }}</span>
+        </li>
+      }
+    </ul>
+  }
+</section>

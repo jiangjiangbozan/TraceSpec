@@ -1,0 +1,22 @@
+<section>
+  @if (error() !== null) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>{{ text.labels.oldContent }}</th>
+        <th>{{ text.labels.newContent }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of lines(); track $index) {
+        <tr [class.added]="line.kind === 'added'" [class.removed]="line.kind === 'removed'">
+          <td><code>{{ line.leftNumber ?? '' }} {{ line.kind === 'added' ? '' : line.text }}</code></td>
+          <td><code>{{ line.rightNumber ?? '' }} {{ line.kind === 'removed' ? '' : line.text }}</code></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

@@ -1,0 +1,33 @@
+<section>
+  <header>
+    <h2>{{ text.labels.files }}</h2>
+    <button type="button" (click)="scan()">{{ text.actions.scan }}</button>
+    <button type="button" (click)="compare()" [disabled]="selected().length !== 2">{{ text.actions.compare }}</button>
+  </header>
+
+  @if (error() !== null) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  <ul>
+    @for (file of files(); track file.id) {
+      <li>
+        <input
+          type="checkbox"
+          [checked]="selected().includes(file.id)"
+          (change)="toggleCompare(file.id)"
+          [attr.aria-label]="text.actions.compare"
+        />
+        <button type="button" (click)="openDetail(file)">{{ file.relPath }}</button>
+        <span>{{ file.level }}</span>
+        @if (!file.exists) {
+          <span>{{ text.states.deleted }}</span>
+        }
+      </li>
+    } @empty {
+      <li>{{ text.states.emptyFiles }}</li>
+    }
+  </ul>
+
+  <app-event-list [events]="events()" />
+</section>

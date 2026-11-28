@@ -1,0 +1,64 @@
+<section>
+  <h2>{{ text.title }}</h2>
+
+  @if (error() !== null) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  <form (submit)="$event.preventDefault(); generate()">
+    <label>
+      {{ text.analysisRunId }}
+      <input type="text" [value]="runId()" (input)="onRunIdInput($event)" />
+    </label>
+    <label>
+      {{ text.reportTitle }}
+      <input type="text" [value]="title()" (input)="onTitleInput($event)" />
+    </label>
+    <button type="submit">{{ text.generate }}</button>
+  </form>
+
+  <ul>
+    @for (report of reports(); track report.id) {
+      <li>
+        <button type="button" (click)="open(report)">{{ report.title }}</button>
+        <span>{{ report.status }}</span>
+        <time>{{ report.createdAt }}</time>
+      </li>
+    } @empty {
+      <li>{{ text.empty }}</li>
+    }
+  </ul>
+
+  @if (detail(); as current) {
+    <h3>{{ current.report.title }}</h3>
+    <button type="button" (click)="exportMarkdown()">{{ text.exportMd }}</button>
+    <button type="button" (click)="exportJson()">{{ text.exportJson }}</button>
+
+    <h4>{{ text.themes }}</h4>
+    <ul>
+      @for (theme of current.themes; track theme.id) {
+        <li>
+          <strong>{{ theme.title }}</strong>
+          <span>{{ theme.mergeStatus }}</span>
+          <span>{{ theme.summary }}</span>
+          @for (commitId of theme.commitIds; track commitId) {
+            <code>{{ commitId }}</code>
+          }
+        </li>
+      }
+    </ul>
+
+    <h4>{{ text.evidence }}</h4>
+    <ul>
+      @for (item of current.evidence; track item.id) {
+        <li>
+          <span>{{ item.kind }}</span>
+          <code>{{ item.commitHash ?? '' }}</code>
+        </li>
+      }
+    </ul>
+
+    <h4>{{ text.markdown }}</h4>
+    <pre>{{ current.report.bodyMd }}</pre>
+  }
+</section>

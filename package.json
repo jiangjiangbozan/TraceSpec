@@ -1,0 +1,19 @@
+{
+  "name": "tracespec",
+  "version": "0.1.0",
+  "description": "Local-first project-spec and Git activity analysis tool",
+  "scripts": {
+    "build": "pnpm --filter renderer build && pnpm --filter tracespec-desktop typecheck",
+    "test": "pnpm --filter @tracespec/domain --filter @tracespec/application --filter @tracespec/adapters-node test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "start": "pnpm --filter tracespec-desktop start",
+    "make": "pnpm --filter tracespec-desktop make"
+  },
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

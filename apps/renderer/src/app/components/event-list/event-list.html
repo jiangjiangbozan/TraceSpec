@@ -1,0 +1,12 @@
+<h3>{{ text.labels.events }}</h3>
+<ul>
+  @for (event of events(); track event.id) {
+    <li>
+      <span>{{ event.kind }}</span>
+      <code>{{ event.path }}</code>
+      <time>{{ event.detectedAt }}</time>
+    </li>
+  } @empty {
+    <li>{{ text.states.emptyFiles }}</li>
+  }
+</ul>

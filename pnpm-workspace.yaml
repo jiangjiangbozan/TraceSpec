@@ -1,0 +1,27 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+# Electron Forge 官网要求：pnpm 打包时必须平铺依赖（nodeLinker=hoisted 或 hoist pattern 二选一）
+publicHoistPattern:
+  - '*'
+# Electron Forge 官网要求：原生依赖需允许构建脚本
+allowBuilds:
+  electron: true
+  better-sqlite3: true
+  '@parcel/watcher': true
+  electron-winstaller: true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+
+# pnpm 11 起 overrides 配置从 package.json 的 pnpm 字段迁移至此
+overrides:
+  '@angular/common': 20.3.35
+  '@angular/compiler': 20.3.35
+  '@angular/core': 20.3.35
+  '@angular/forms': 20.3.35
+  '@angular/platform-browser': 20.3.35
+  '@angular/router': 20.3.35
+  '@angular/compiler-cli': 20.3.35
+  '@angular/build': 20.3.35
+  '@angular/cli': 20.3.35
