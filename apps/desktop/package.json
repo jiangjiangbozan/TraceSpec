@@ -47,7 +47,6 @@
     "@tracespec/adapters-node": "workspace:*",
     "@tracespec/contracts": "workspace:*",
     "better-sqlite3": "^13.2.0",
-    "chokidar": "^6.0.0",
     "electron-squirrel-startup": "^1.0.1"
   }
 }
