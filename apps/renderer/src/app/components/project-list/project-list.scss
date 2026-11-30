@@ -1,0 +1,35 @@
+/** 项目列表：标题栏、添加表单与项目条目布局。 */
+
+ul {
+  display: grid;
+  gap: var(--ts-space-2);
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: var(--ts-space-3);
+  padding: var(--ts-space-3);
+  border: 1px solid var(--ts-border);
+  border-radius: var(--ts-radius-md);
+  background: var(--ts-surface-muted);
+
+  strong {
+    min-width: 8rem;
+  }
+
+  code {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+}
+
+form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+
+  button[type='submit'] {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

@@ -1,0 +1,21 @@
+/** 报告中心：生成表单、报告列表与明细分块。 */
+
+form {
+  max-width: 640px;
+}
+
+ul {
+  display: grid;
+  gap: var(--ts-space-2);
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: var(--ts-space-3);
+  padding: var(--ts-space-2) var(--ts-space-3);
+  border: 1px solid var(--ts-border);
+  border-radius: var(--ts-radius-md);
+  background: var(--ts-surface-muted);
+  flex-wrap: wrap;
+}

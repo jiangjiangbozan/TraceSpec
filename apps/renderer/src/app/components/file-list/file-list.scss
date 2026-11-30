@@ -1,0 +1,24 @@
+/** 规范文件列表：文件条目与复选框布局。 */
+
+ul {
+  display: grid;
+  gap: var(--ts-space-1);
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: var(--ts-space-3);
+  padding: var(--ts-space-2) var(--ts-space-3);
+  border-radius: var(--ts-radius-md);
+
+  &:hover {
+    background: var(--ts-surface-muted);
+  }
+
+  button {
+    flex: 1;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+}

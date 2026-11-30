@@ -63,8 +63,13 @@ function createWindow(): void {
   });
   window.webContents.on('did-finish-load', () => {
     void window.webContents
-      .executeJavaScript('document.querySelector("app-root")?.innerHTML.length ?? -1')
-      .then((length: unknown) => writeDiagnostic(`APP_ROOT_LENGTH ${String(length)}`))
+      .executeJavaScript(
+        'JSON.stringify({length: document.querySelector("app-root")?.innerHTML.length ?? -1, ' +
+          'sheets: document.styleSheets.length, ' +
+          'bg: getComputedStyle(document.body).backgroundColor, ' +
+          'font: getComputedStyle(document.body).fontFamily})',
+      )
+      .then((snapshot: unknown) => writeDiagnostic(`DOM_SNAPSHOT ${String(snapshot)}`))
       .catch((error: unknown) => writeDiagnostic(`DOM_CHECK_FAILED ${String(error)}`));
   });
   window.loadFile(resolveRendererPath());
