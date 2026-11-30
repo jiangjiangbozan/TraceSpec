@@ -27,12 +27,14 @@ import type {
   MatchedCommit,
   RepositoryDetection,
 } from './git-ports.js';
+import type { FileSystemPort } from './ports.js';
 
 /** Git 用例依赖。 */
 export interface GitUseCaseDependencies {
   readonly analysis: AnalysisRepositoryPort;
   readonly clock: ClockPort;
   readonly contributors: ContributorRepositoryPort;
+  readonly fileSystem: FileSystemPort;
   readonly git: GitPort;
   readonly ids: IdGeneratorPort;
 }
@@ -42,11 +44,14 @@ export async function inspectGitEnvironment(deps: GitUseCaseDependencies): Promi
   return deps.git.detectEnvironment();
 }
 
-/** 检测仓库；不支持的类型显式返回，不静默跳过。 */
+/** 检测仓库；路径无效时显式返回不支持，不把 spawn ENOENT 抛成加载失败。 */
 export async function inspectRepository(
   deps: GitUseCaseDependencies,
   workdir: string,
 ): Promise<RepositoryDetection> {
+  if (!(await deps.fileSystem.isDirectory(workdir))) {
+    return { canonicalGitDir: '', repoType: 'bare', supported: false, worktreeRoot: workdir };
+  }
   return deps.git.detectRepository(workdir);
 }
 

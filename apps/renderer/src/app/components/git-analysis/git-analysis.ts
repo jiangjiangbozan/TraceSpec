@@ -38,6 +38,7 @@ interface AnalysisForm {
 export class GitAnalysis {
   protected readonly text = ZH_CN.git;
   protected readonly actions = ZH_CN.actions;
+  protected readonly errors = ZH_CN.errors;
   protected readonly labels = ZH_CN.labels;
   protected readonly environment = signal<GitEnvironmentDto | null>(null);
   protected readonly detection = signal<RepositoryDetectionDto | null>(null);
@@ -74,9 +75,14 @@ export class GitAnalysis {
       this.environment.set(environment);
       this.contributors.set(contributors);
       this.error.set(null);
-    } catch {
-      this.error.set(ZH_CN.errors.loadFailed);
+    } catch (error) {
+      this.error.set(`${ZH_CN.errors.loadFailed} ${this.errorMessage(error)}`);
     }
+  }
+
+  /** 提取错误消息，不吞掉具体原因。 */
+  private errorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : String(error);
   }
 
   /** 更新表单字段。 */
@@ -131,13 +137,26 @@ export class GitAnalysis {
     }
   }
 
+  /** 选择仓库目录。 */
+  protected async chooseDirectory(): Promise<void> {
+    const selected = await this.api.projects.selectDirectory();
+    if (selected !== null) {
+      this.update({ repositoryPath: selected });
+    }
+  }
+
   /** 检测仓库类型。 */
   protected async detect(): Promise<void> {
+    const repositoryPath = this.form().repositoryPath.trim();
+    if (repositoryPath === '') {
+      this.error.set(ZH_CN.errors.repositoryPathRequired);
+      return;
+    }
     try {
-      this.detection.set(await this.api.git.detectRepository(this.form().repositoryPath));
+      this.detection.set(await this.api.git.detectRepository(repositoryPath));
       this.error.set(null);
-    } catch {
-      this.error.set(ZH_CN.errors.loadFailed);
+    } catch (error) {
+      this.error.set(`${ZH_CN.errors.loadFailed} ${this.errorMessage(error)}`);
     }
   }
 

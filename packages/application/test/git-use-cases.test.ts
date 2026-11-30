@@ -103,6 +103,12 @@ describe('git use cases', () => {
     expect(detected.supported).toBe(true);
   });
 
+  it('路径不存在时返回不支持而不抛错', async () => {
+    const deps = depsWithGit();
+    const detected = await inspectRepository(deps, '/tmp/does-not-exist');
+    expect(detected.supported).toBe(false);
+  });
+
   it('只统计目标身份与时间范围内的提交', async () => {
     const deps = depsWithGit();
     const result = await analyzeRepository(deps, config(), '/tmp/p');

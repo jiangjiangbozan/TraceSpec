@@ -27,6 +27,8 @@ export const ZH_CN = {
     apiUnavailable: '桌面接口不可用，请在桌面应用中打开。',
     generic: '操作失败，请查看日志。',
     loadFailed: '加载失败。',
+    repositoryNotSupported: '该路径不是受支持的 Git 仓库，请检查路径后重试。',
+    repositoryPathRequired: '请先输入或选择仓库目录。',
     saveFailed: '保存失败，请查看日志。',
   },
   labels: {

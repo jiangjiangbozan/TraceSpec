@@ -5,7 +5,9 @@
  * 校验失败抛出明确错误，不把原始数据暴露给 Renderer。
  */
 
-import { dialog, ipcMain } from 'electron';
+import { app, dialog, ipcMain } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
 import type { ZodType } from 'zod';
 import {
   AddProjectRequestSchema,
@@ -59,7 +61,14 @@ export function registerIpc(core: Core): void {
 
 /** 注册无载荷处理器。 */
 function registerNoPayload(channel: string, handler: () => Promise<unknown>): void {
-  ipcMain.handle(channel, async () => handler());
+  ipcMain.handle(channel, async () => {
+    try {
+      return await handler();
+    } catch (error) {
+      writeIpcError(channel, error);
+      throw error;
+    }
+  });
 }
 
 /** 校验输入并注册带载荷处理器。 */
@@ -68,7 +77,22 @@ function register<TPayload>(
   schema: ZodType<TPayload>,
   handler: (payload: TPayload) => Promise<unknown>,
 ): void {
-  ipcMain.handle(channel, async (_event, raw: unknown) => handler(schema.parse(raw)));
+  ipcMain.handle(channel, async (_event, raw: unknown) => {
+    try {
+      return await handler(schema.parse(raw));
+    } catch (error) {
+      writeIpcError(channel, error);
+      throw error;
+    }
+  });
+}
+
+/** 记录 IPC 失败详情，避免 Renderer 只看到笼统的「加载失败」。 */
+function writeIpcError(channel: string, error: unknown): void {
+  const detail = error instanceof Error ? error.stack ?? error.message : String(error);
+  const logPath = path.join(app.getPath('userData'), 'ipc-error.log');
+  fs.mkdirSync(path.dirname(logPath), { recursive: true });
+  fs.appendFileSync(logPath, `${new Date().toISOString()} ${channel}\n${detail}\n`, 'utf8');
 }
 
 /** 打开系统目录选择器；返回 null 表示用户取消。 */

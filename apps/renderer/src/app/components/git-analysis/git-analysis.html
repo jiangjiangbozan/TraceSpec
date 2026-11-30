@@ -13,11 +13,15 @@
     <label>
       {{ labels.repositoryPath }}
       <input type="text" [value]="form().repositoryPath" (input)="onPathInput($event)" />
+      <button type="button" (click)="chooseDirectory()">{{ actions.selectDirectory }}</button>
       <button type="button" (click)="detect()">{{ actions.detect }}</button>
     </label>
 
     @if (detection(); as detected) {
       <p>{{ labels.detectedRepoType }}: {{ detected.repoType }}</p>
+      @if (!detected.supported) {
+        <p role="alert">{{ errors.repositoryNotSupported }}</p>
+      }
     }
 
     <label>
