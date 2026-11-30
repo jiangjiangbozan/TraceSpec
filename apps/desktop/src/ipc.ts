@@ -13,6 +13,7 @@ import {
   GitAnalyzeConfigSchema,
   GenerateReportRequestSchema,
   IdRequestSchema,
+  WriteAgentFileRequestSchema,
   RelocateProjectRequestSchema,
 } from '@tracespec/contracts';
 import { z } from 'zod';
@@ -31,6 +32,9 @@ export function registerIpc(core: Core): void {
   register(IPC_CHANNELS.AGENT_SCAN, IdRequestSchema, (payload) => core.agents.scan(payload.id));
   register(IPC_CHANNELS.AGENT_LIST, IdRequestSchema, (payload) => core.agents.list(payload.id));
   register(IPC_CHANNELS.AGENT_READ, IdRequestSchema, (payload) => core.agents.read(payload.id));
+  register(IPC_CHANNELS.AGENT_WRITE, WriteAgentFileRequestSchema, (payload) =>
+    core.agents.write(payload.id, payload.content),
+  );
   register(IPC_CHANNELS.AGENT_COMPARE, CompareFilesRequestSchema, (payload) =>
     core.agents.compare(payload.leftId, payload.rightId),
   );

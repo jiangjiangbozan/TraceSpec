@@ -4,8 +4,41 @@
   }
 
   @if (content(); as content) {
-    <h3>{{ text.labels.contentType }}</h3>
-    <pre>{{ content.content }}</pre>
+    <h2>{{ text.labels.contentType }}</h2>
+
+    @if (editing()) {
+      <textarea class="editor" [value]="draft()" (input)="onDraftInput($event)"></textarea>
+      <div class="actions">
+        <button type="button" class="btn-primary" (click)="onSave()">{{ text.actions.save }}</button>
+        <button type="button" (click)="onCancel()">{{ text.actions.cancel }}</button>
+      </div>
+    } @else {
+      <div class="actions">
+        <button type="button" (click)="onEdit()">{{ text.actions.edit }}</button>
+      </div>
+      <article class="markdown">
+        @for (block of blocks(); track $index) {
+          @switch (block.kind) {
+            @case ('heading') {
+              <h3>@for (segment of block.segments; track $index) { <span [class.code]="segment.code" [class.bold]="segment.bold">{{ segment.text }}</span> }</h3>
+            }
+            @case ('code') {
+              <pre>{{ block.text }}</pre>
+            }
+            @case ('list') {
+              <ul>
+                @for (item of block.items; track $index) {
+                  <li>@for (segment of item; track $index) { <span [class.code]="segment.code" [class.bold]="segment.bold">{{ segment.text }}</span> }</li>
+                }
+              </ul>
+            }
+            @case ('paragraph') {
+              <p>@for (segment of block.segments; track $index) { <span [class.code]="segment.code" [class.bold]="segment.bold">{{ segment.text }}</span> }</p>
+            }
+          }
+        }
+      </article>
+    }
 
     <h3>{{ text.labels.history }}</h3>
     <p>{{ content.versions.length }}</p>

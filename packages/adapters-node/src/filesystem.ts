@@ -94,4 +94,8 @@ export class NodeFileSystem implements FileSystemPort {
     const bytes = await fs.readFile(absolutePath);
     return bytes.toString('utf8');
   }
+
+  async writeText(absolutePath: string, content: string): Promise<void> {
+    await fs.writeFile(absolutePath, content, 'utf8');
+  }
 }

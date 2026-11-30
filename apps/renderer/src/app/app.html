@@ -1,3 +1,9 @@
+<div class="app-bar">
+  <button type="button" class="back-button" (click)="onBack()" [disabled]="!canGoBack()">
+    {{ text.actions.back }}
+  </button>
+  <span class="app-title">{{ text.title }}</span>
+</div>
 <main>
   <router-outlet />
 </main>

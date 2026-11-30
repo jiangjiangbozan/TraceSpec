@@ -1,0 +1,19 @@
+/** 应用顶栏：全局返回与标题。 */
+
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ts-space-3);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--ts-space-3) var(--ts-space-6) 0;
+}
+
+.app-title {
+  color: var(--ts-fg-muted);
+  font-size: var(--ts-text-sm);
+}
+
+.back-button {
+  padding: var(--ts-space-1) var(--ts-space-3);
+}

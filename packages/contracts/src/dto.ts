@@ -65,6 +65,13 @@ export const AgentContentDtoSchema = z.object({
 });
 export type AgentContentDto = z.infer<typeof AgentContentDtoSchema>;
 
+/** 文件内容写入请求。 */
+export const WriteAgentFileRequestSchema = z.object({
+  content: z.string(),
+  id: z.string().min(1),
+});
+export type WriteAgentFileRequest = z.infer<typeof WriteAgentFileRequestSchema>;
+
 /** 两文件比较请求。 */
 export const CompareFilesRequestSchema = z.object({
   leftId: z.string().min(1),

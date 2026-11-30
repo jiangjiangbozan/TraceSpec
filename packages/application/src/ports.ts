@@ -30,6 +30,8 @@ export interface FileSystemPort {
   discover(rootPath: string, excludedDirectories: readonly string[]): Promise<readonly ScannedFile[]>;
   /** 读取文件内容（UTF-8）。 */
   readText(absolutePath: string): Promise<string>;
+  /** 写入文件内容（UTF-8）。 */
+  writeText(absolutePath: string, content: string): Promise<void>;
   /** 判断路径是否存在且为目录。 */
   isDirectory(path: string): Promise<boolean>;
 }

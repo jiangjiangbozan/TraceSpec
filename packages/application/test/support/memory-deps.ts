@@ -49,6 +49,10 @@ class MemoryFileSystem implements FileSystemPort {
   async readText(_absolutePath: string): Promise<string> {
     return '';
   }
+
+  async writeText(_absolutePath: string, _content: string): Promise<void> {
+    return undefined;
+  }
 }
 
 class MemoryProjects implements ProjectRepositoryPort {

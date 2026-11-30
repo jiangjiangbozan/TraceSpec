@@ -1,0 +1,63 @@
+/** 规范文件详情：Markdown 渲染、编辑器与作用域列表。 */
+
+.actions {
+  display: flex;
+  gap: var(--ts-space-2);
+}
+
+.editor {
+  width: 100%;
+  min-height: 360px;
+  font-family: var(--ts-font-mono);
+  font-size: var(--ts-text-sm);
+  color: var(--ts-fg);
+  background: var(--ts-surface);
+  border: 1px solid var(--ts-border);
+  border-radius: var(--ts-radius-md);
+  padding: var(--ts-space-3);
+  resize: vertical;
+
+  &:focus {
+    outline: none;
+    border-color: var(--ts-accent);
+  }
+}
+
+.markdown {
+  display: grid;
+  gap: var(--ts-space-3);
+  padding: var(--ts-space-4);
+  border: 1px solid var(--ts-border);
+  border-radius: var(--ts-radius-md);
+  background: var(--ts-surface-muted);
+
+  h3 {
+    margin: 0;
+    border-bottom: 1px solid var(--ts-border);
+    padding-bottom: var(--ts-space-2);
+  }
+
+  p {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--ts-space-1);
+    padding-left: var(--ts-space-4);
+    list-style: disc;
+  }
+
+  .bold {
+    font-weight: 600;
+  }
+
+  .code {
+    font-family: var(--ts-font-mono);
+    background: var(--ts-surface);
+    border-radius: var(--ts-radius-sm);
+    padding: 1px 4px;
+  }
+}

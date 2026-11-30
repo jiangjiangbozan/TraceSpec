@@ -294,3 +294,23 @@ export async function listScopeChain(
 export async function listFileEvents(deps: AgentUseCaseDependencies, projectId: string): Promise<readonly AgentFileEventRecord[]> {
   return deps.agents.listEvents(projectId);
 }
+
+/**
+ * 编辑规范文件并追加快照。
+ *
+ * 需求：只写已登记文件的路径；写盘后重新扫描该项目，
+ * 由既有扫描流程生成版本与事件，不另造一套写入逻辑。
+ */
+export async function updateAgentFile(
+  deps: AgentUseCaseDependencies,
+  fileId: string,
+  content: string,
+): Promise<string> {
+  const file = await deps.agents.getFile(fileId);
+  if (file === null) {
+    throw new Error('AGENT_FILE_NOT_FOUND');
+  }
+  await deps.fileSystem.writeText(file.path, content);
+  await scanProject(deps, file.projectId);
+  return content;
+}

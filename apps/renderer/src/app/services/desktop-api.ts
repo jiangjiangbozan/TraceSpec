@@ -23,6 +23,7 @@ import type {
   RelocateProjectRequest,
   ReportDetailDto,
   ReportDto,
+  WriteAgentFileRequest,
   RepositoryDetectionDto,
   ScanResultDto,
 } from '@tracespec/contracts';
@@ -36,6 +37,7 @@ export interface DesktopApiContract {
     read(request: IdRequest): Promise<AgentContentDto>;
     scan(request: IdRequest): Promise<ScanResultDto>;
     scope(request: IdRequest): Promise<readonly AgentFileDto[]>;
+    write(request: WriteAgentFileRequest): Promise<string>;
   };
   projects: {
     add(request: AddProjectRequest): Promise<ProjectDto>;

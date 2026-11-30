@@ -351,6 +351,7 @@
 4. **验证方式**：加载完成后用 `executeJavaScript` 检查根节点（如 `app-root`）的 `innerHTML.length > 0`，并把这个值写进日志；"窗口标题正确"不等于"页面渲染成功"。
 5. **"有内容但全是浏览器默认外观"是另一类故障**：文字、按钮都显示，但字体是衬线体、按钮是系统默认、列表是默认圆点——这不是加载问题，而是组件样式从未实现。脚手架生成的 `*.scss` 常是 0 字节，务必先检查文件是否为空；空样式文件要按设计系统补齐（语义变量、浅色/深色、间距栅格、状态样式），而不是继续排查打包链路。
 6. **用计算样式做最终判据**：`getComputedStyle(document.body).backgroundColor` 与 `fontFamily` 是否等于设计系统定义的值、`document.styleSheets.length > 0`，比"看起来有样式"可靠；把它与 DOM 长度一起写入日志。
+7. **hash 路由在 `file://` 下 reload 会白屏**：`location.hash = '#/git'` 后按 Ctrl+R / `webContents.reload()`，Electron 会把 `file:///.../index.html#/git` 整条 URL 当文件路径加载，报 `ERR_FILE_NOT_FOUND` 并跳到 `chrome-error://chromewebdata/`。处理办法：主进程监听 `did-fail-load`，当 `errorCode === -6` 且 URL 以 `file://` 开头时，用 `loadFile(真实路径, { hash })` 重新加载并保留 hash 恢复路由。验证时要用 probe 脚本检查 reload 后的 `location.href` 与 DOM 长度，不能只凭肉眼。
 
 ### 19.5 自底向上的定位顺序
 

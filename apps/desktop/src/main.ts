@@ -53,8 +53,15 @@ function createWindow(): void {
       sandbox: true,
     },
   });
-  window.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {
+  window.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedUrl) => {
     writeDiagnostic(`RENDERER_LOAD_FAILED ${errorCode} ${errorDescription}`);
+    // file:// 下 Ctrl+R 会把 hash 路由整条当文件路径加载，导致 ERR_FILE_NOT_FOUND。
+    // 用 loadFile 重新加载真实文件，并保留 hash 让 Angular 恢复到原路由。
+    if (errorCode === -6 && validatedUrl.startsWith('file://')) {
+      const hashIndex = validatedUrl.indexOf('#');
+      const hash = hashIndex >= 0 ? validatedUrl.slice(hashIndex + 1) : '';
+      void window.loadFile(resolveRendererPath(), { hash });
+    }
   });
   window.webContents.on('console-message', (_event, level, message) => {
     if (level >= 2) {

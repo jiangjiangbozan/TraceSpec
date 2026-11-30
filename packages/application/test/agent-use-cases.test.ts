@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ScannedFile } from '../src/index.js';
-import { compareAgentFiles, listAgentFiles, scanProject } from '../src/agent-use-cases.js';
+import { compareAgentFiles, listAgentFiles, readAgentFile, scanProject, updateAgentFile } from '../src/agent-use-cases.js';
 import { addProject } from '../src/project-use-cases.js';
 import { createMemoryDeps } from './support/memory-deps.js';
 
@@ -79,5 +79,26 @@ describe('agent use cases', () => {
     const lines = await compareAgentFiles(deps, first?.id ?? '', second?.id ?? '');
     expect(lines.some((line) => line.kind === 'removed')).toBe(true);
     expect(lines.some((line) => line.kind === 'added')).toBe(true);
+  });
+
+  it('编辑文件写回真实路径并追加新版本', async () => {
+    const deps = createMemoryDeps();
+    const project = await addProject(deps, { name: 'P', note: '', rootPath: '/tmp/p', tags: [] });
+    deps.fileSystem.discover = async () => [scannedFile('/tmp/p/AGENTS.md', 'A')];
+    deps.fileSystem.readText = async () => 'A';
+    await scanProject(deps, project.id);
+    const fileId = (await listAgentFiles(deps, project.id))[0]?.id ?? '';
+
+    let written = '';
+    deps.fileSystem.writeText = async (path, content) => {
+      expect(path).toBe('/tmp/p/AGENTS.md');
+      written = content;
+    };
+    deps.fileSystem.discover = async () => [scannedFile('/tmp/p/AGENTS.md', 'B')];
+    deps.fileSystem.readText = async () => 'B';
+
+    expect(await updateAgentFile(deps, fileId, 'B')).toBe('B');
+    expect(written).toBe('B');
+    expect((await readAgentFile(deps, fileId)).versions.length).toBe(2);
   });
 });

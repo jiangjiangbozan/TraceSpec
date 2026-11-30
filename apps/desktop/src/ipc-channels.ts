@@ -11,6 +11,7 @@ export const IPC_CHANNELS = {
   AGENT_LIST: 'agents:list',
   AGENT_READ: 'agents:read',
   AGENT_SCAN: 'agents:scan',
+  AGENT_WRITE: 'agents:write',
   AGENT_SCOPE: 'agents:scope',
   DATA_LOCATION: 'settings:dataLocation',
   GIT_ANALYZE: 'git:analyze',

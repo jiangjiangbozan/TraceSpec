@@ -33,6 +33,7 @@ import {
   type ReportRecord,
   type ReportThemeView,
   type ReportUseCaseDependencies,
+  updateAgentFile,
 } from '@tracespec/application';
 import { resolveExcludedDirectories, type EvidenceRecord, type ProjectRecord } from '@tracespec/domain';
 import type {
@@ -69,6 +70,7 @@ export interface Core {
     list(projectId: string): Promise<readonly AgentFileDto[]>;
     read(fileId: string): Promise<AgentContentDto>;
     scope(fileId: string): Promise<readonly AgentFileDto[]>;
+    write(fileId: string, content: string): Promise<string>;
     events(projectId: string): Promise<readonly AgentFileEventDto[]>;
     scan(projectId: string): Promise<ScanResultDto>;
   };
@@ -305,6 +307,7 @@ function createAgentApi(deps: AgentUseCaseDependencies): Core['agents'] {
       return { ...result, errors: [...result.errors] };
     },
     scope: (fileId) => listScopeChain(deps, fileId),
+    write: (fileId, content) => updateAgentFile(deps, fileId, content),
   };
 }
 
